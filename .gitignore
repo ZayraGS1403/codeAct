@@ -1,0 +1,10 @@
+# Environment
+.env
+
+# Binaries
+*.exe
+codeact-agent
+
+# IDE
+.idea/
+.vscode/
