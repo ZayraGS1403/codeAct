@@ -23,7 +23,7 @@ El Executor utiliza un contexto con un tiempo de espera para evitar que los scri
 // establece un limite de bytes para la salida del script para evitar respuestas excesivamente largas
 const maxOutputBytes = 4096 // 4KB
 
-// ejecuta codigo en python y captura salida
+// estructura Executor con un campo Timeout que define el tiempo máximo permitido para la ejecución
 type Executor struct {
 	Timeout time.Duration
 }
@@ -46,7 +46,9 @@ func pythonCmd() string {
 }
 
 // Run crea un archivo python temporal y lo ejecuta
-// Retorna la salida combinada de stdout y stderr o un error
+// retorna el output combinado de stdout y stderr, o un error si la ejecución falla o expira.
+// El código se escribe en un archivo temporal que se elimina después de la ejecución.
+// Si la salida es demasiado larga, se trunca para evitar respuestas excesivamente largas.
 func (e *Executor) Run(code string) (string, error) {
 	//crea un contexto con timeout
 	ctx, cancel := context.WithTimeout(context.Background(), e.Timeout)

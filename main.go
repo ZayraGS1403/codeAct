@@ -46,12 +46,12 @@ func main() {
 
 	// Bucle para recibir entradas del usuario
 	scanner := bufio.NewScanner(os.Stdin)
-	fmt.Println("Escribe tu peticion o 'exit' para salir, o 'clear' para resetear la memoria:")
+	fmt.Println("Escribe tu peticion o 'salir' para salir, o 'limpiar' para resetear la memoria:")
 	fmt.Println()
 
 	// El bucle continúa hasta que el usuario decida salir escribiendo "exit" o "quit". Si el usuario escribe "clear", se resetea la memoria del agente. Para cualquier otra entrada, se procesa la solicitud a través del agente y se muestra la respuesta.
 	for {
-		fmt.Print("User > ")
+		fmt.Print("Usuario > ")
 		if !scanner.Scan() {
 			break
 		}
@@ -60,10 +60,10 @@ func main() {
 			continue
 		}
 		switch strings.ToLower(input) {
-		case "exit", "quit":
-			fmt.Println("\n Bye bye")
+		case "salir", "quit", "exit":
+			fmt.Println("\n Chao pescao")
 			return
-		case "clear":
+		case "clear", "limpiar":
 			ag.Reset()
 			fmt.Println("\n Memoria limpia")
 			continue
@@ -73,7 +73,7 @@ func main() {
 			fmt.Fprintf(os.Stderr, "\n Error: %v\n\n", err)
 			continue
 		}
-		fmt.Printf("\n Agent response: \n%s\n\n", result)
+		fmt.Printf("\n Repuesta del Agent : \n%s\n\n", result)
 	}
 
 }

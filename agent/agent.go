@@ -13,11 +13,14 @@ const maxIterations = 10
 /* proposito general de la clase agent.go
 Esta clase define la estructura Agent, que representa un agente inteligente capaz de interactuar con un modelo de lenguaje (LLM)
 y ejecutar código Python.
+esta clase esta encargada de la orquestacion entre el usuario, el llm y el executor.
 
-El agente mantiene un historial de mensajes para contextualizar la conversación y sigue un ciclo ReAct
-para procesar las solicitudes del usuario.
+El agente mantiene un historial de mensajes para contextualizar la conversación y sigue un ciclo ReAct(razonar, actuar, observar)
+para procesar las solicitudes del usuario. El agente puede ejecutar código Python generado por el modelo de lenguaje y utilizar
+las observaciones resultantes para refinar su razonamiento y acciones posteriores.
 */
-// Agent struct
+
+// estructura Agent que representa un agente inteligente capaz de interactuar con un modelo de lenguaje (LLM) y ejecutar código Python.
 // ciclo ReAct
 type Agent struct {
 	llmClient *llm.GeminiClient
@@ -27,7 +30,7 @@ type Agent struct {
 
 // NewAgent crea un nuevo agente, envia la conversacion con el system prompt
 func NewAgent(client *llm.GeminiClient, exec *executor.Executor) *Agent {
-	a := &Agent{llmClient: client, executor: exec}
+	a := &Agent{llmClient: client, executor: exec} // injecta el cliente LLM y el executor
 	a.Reset()
 	return a
 }
@@ -98,6 +101,9 @@ plt.savefig('sales_by_product.png')
 print("Chart saved to: sales_by_product.png")
 </execute>
 `
+	// reinicia el historial con el system prompt
+	// le define el rol como user y de una vez le da un mensaje de bienvenida para que el agente sepa que esta listo para recibir peticiones del usuario.
+	// ahorra tiempo al agente al no tener que generar un mensaje de bienvenida por su cuenta, y establece claramente el contexto
 	a.history = []llm.Message{
 		{Role: "user", Content: systemPromt},
 		{Role: "model", Content: "Understood. I am ready to help you analyze data with Python. Please share your CSV files or ask me a question about your data."},
@@ -117,6 +123,7 @@ func (a *Agent) Run(input string) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("Error LLM: %w", err)
 		}
+		// añade la respuesta del modelo al historial
 		a.history = append(a.history, llm.Message{Role: "model", Content: response})
 
 		//llm retorna la respuesta
